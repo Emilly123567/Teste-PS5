@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste do PS5</title>
+<style>
+body { margin: 0; padding: 3vh 4vw; background: #14161a; color: #fff; font-family: Arial, sans-serif; font-size: 22px; line-height: 1.35; }
+h1 { margin: 0 0 12px; font-size: 32px; }
+#veredito { padding: 14px 18px; margin-bottom: 14px; font-weight: bold; background: #444; }
+.linha { padding: 6px 0; border-bottom: 1px solid #333; }
+.sim { color: #4be06a; } .nao { color: #ff6a5a; }
+#controle, #info { margin-top: 14px; word-break: break-all; }
+#info { font-size: 15px; color: #aaa; }
+</style>
+</head>
+<body>
+<h1>Teste para o jogo</h1>
+<div id="veredito">Testando… (se esta frase não mudar, o JavaScript está desligado ou falhou)</div>
+<div id="lista"></div>
+<div id="controle">Controle: aperte qualquer botão.</div>
+<div id="info"></div>
+<script>
+// ES5 de propósito: roda até em navegador antigo
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function linha(nome, ok) {
+    var d = document.createElement('div'); d.className = 'linha';
+    d.innerHTML = nome + ': <b class="' + (ok ? 'sim">SIM' : 'nao">NÃO') + '</b>';
+    el('lista').appendChild(d);
+  }
+  function contexto(tipo) { try { return document.createElement('canvas').getContext(tipo); } catch (e) { return null; } }
+  function es6() { try { new Function('"use strict"; class A {} const f = (x = 1) => `${x}`; return f();')(); return true; } catch (e) { return false; } }
+  function guarda() { try { localStorage.setItem('t', '1'); localStorage.removeItem('t'); return true; } catch (e) { return false; } }
+
+  var gl2 = contexto('webgl2'), gl1 = contexto('webgl') || contexto('experimental-webgl');
+  var js = es6(), pad = !!navigator.getGamepads;
+  linha('3D WebGL 2 (obrigatório para o jogo)', !!gl2);
+  linha('3D WebGL 1', !!gl1);
+  linha('JavaScript moderno (obrigatório)', js);
+  linha('Leitura de controle', pad);
+  linha('Salvar progresso', guarda());
+  linha('Jogo online (WebSocket)', !!window.WebSocket);
+
+  var v = el('veredito');
+  if (gl2 && js) { v.style.background = '#1e7a34'; v.innerHTML = 'O jogo tem chance de abrir aqui.' + (pad ? ' Agora teste o controle.' : ' Mas o controle não é lido.'); }
+  else { v.style.background = '#8a1f1f'; v.innerHTML = 'Este navegador NÃO roda o jogo como ele é hoje.'; }
+  el('info').innerHTML = 'Tela: ' + window.innerWidth + '×' + window.innerHeight + '<br>' + navigator.userAgent.replace(/[<>&]/g, '');
+
+  if (pad) setInterval(function () {
+    var l = navigator.getGamepads() || [], i, k, p = null;
+    for (i = 0; i < l.length; i++) if (l[i]) { p = l[i]; break; }
+    if (!p) return;
+    var b = [];
+    for (k = 0; k < p.buttons.length; k++) if (p.buttons[k].pressed) b.push(k);
+    var a = [];
+    for (k = 0; k < p.axes.length; k++) a.push(p.axes[k].toFixed(1));
+    el('controle').innerHTML = '<b class="sim">Controle lido.</b> Botões: ' + (b.join(', ') || 'nenhum') + ' · Analógicos: ' + a.join(' / ');
+  }, 100);
+})();
+</script>
+</body>
+</html>
